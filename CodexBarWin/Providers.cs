@@ -616,6 +616,8 @@ static class Providers
     static async Task<(int ExitCode, string Output)> RunAsync(string exe, string[] args, TimeSpan timeout,
         string? stdin = null, Dictionary<string, string>? env = null, Func<string, bool>? stopWhen = null)
     {
+        // Geçici klasör program açıkken silinebilir (Windows temizliği vb.); her seferinde yoksa yeniden aç.
+        Directory.CreateDirectory(ProbeDir);
         var psi = new ProcessStartInfo(exe)
         {
             WorkingDirectory = ProbeDir,

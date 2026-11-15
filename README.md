@@ -24,8 +24,8 @@ This is an unofficial, independent project inspired by [CodexBar](https://github
 ## Install
 
 1. Download from the [latest release](../../releases/latest):
-   - `CodexBarWin-1.0.0-win-x64.exe`: everything included, nothing else to install (about 48 MB).
-   - `CodexBarWin-1.0.0-win-x64-small.exe`: tiny (about 350 KB), but needs the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+   - `CodexBarWin-1.0.1-win-x64.exe`: everything included, nothing else to install (about 48 MB).
+   - `CodexBarWin-1.0.1-win-x64-small.exe`: tiny (about 350 KB), but needs the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
 2. Put the file anywhere you like and run it. There is no installer.
 3. The app is not code-signed, so Windows SmartScreen may warn on first run: choose **More info → Run anyway**.
 

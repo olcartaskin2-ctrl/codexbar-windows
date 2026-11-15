@@ -24,8 +24,8 @@ Bu, Peter Steinberger'in macOS için yazdığı [CodexBar](https://github.com/st
 ## Kurulum
 
 1. [Son sürüm](../../releases/latest) sayfasından indir:
-   - `CodexBarWin-1.0.0-win-x64.exe`: her şey içinde, başka bir şey kurmak gerekmez (yaklaşık 48 MB).
-   - `CodexBarWin-1.0.0-win-x64-small.exe`: çok küçük (yaklaşık 350 KB), ama [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) kurulu olmalı.
+   - `CodexBarWin-1.0.1-win-x64.exe`: her şey içinde, başka bir şey kurmak gerekmez (yaklaşık 48 MB).
+   - `CodexBarWin-1.0.1-win-x64-small.exe`: çok küçük (yaklaşık 350 KB), ama [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) kurulu olmalı.
 2. Dosyayı istediğin yere koy ve çalıştır. Kurulum programı yok.
 3. Program imzalı değil; Windows ilk açılışta uyarı verebilir: **Ek bilgi → Yine de çalıştır**.
 
