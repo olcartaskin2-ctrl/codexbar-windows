@@ -1,0 +1,11 @@
+# build output
+bin/
+obj/
+dist/
+*.user
+.vs/
+
+# local notes and backups (not part of the published project)
+CLAUDE_CONTEXT.md
+eski-tasarim-yedek-*/
+*.log

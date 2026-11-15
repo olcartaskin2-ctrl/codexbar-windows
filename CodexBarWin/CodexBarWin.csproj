@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>CodexBarWin</AssemblyName>
+    <RootNamespace>CodexBarWin</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>CodexBar for Windows</Product>
+    <Description>Tray app showing remaining usage limits of AI coding tools (Claude Code, Codex, Antigravity, Copilot).</Description>
+    <Copyright>MIT License</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Hizmet logoları (tek renk, saydam zeminli); uygulama bunları hizmetin rengine boyar. -->
+    <EmbeddedResource Include="Assets\*.png" />
+  </ItemGroup>
+
+</Project>
