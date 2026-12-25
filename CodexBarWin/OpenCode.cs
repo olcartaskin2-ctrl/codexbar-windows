@@ -73,6 +73,20 @@ static class OpenCode
     /// <summary>"nvidia/nemotron-3.5" → "nemotron-3.5" (üretici adı atılır).</summary>
     static string ShortModel(string id) => id[(id.LastIndexOf('/') + 1)..];
 
+    /// <summary>Ekranda okunur ad: "deepseek-v4.1-flash-free" → "DeepSeek V4.1 Flash" (boyut ve "free" ekleri atılır).</summary>
+    public static string PrettyModel(string id)
+    {
+        var words = id.Split('-', StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => w != "free" && !System.Text.RegularExpressions.Regex.IsMatch(w, @"^[ae]?\d+b$"))
+            .Select(w => w switch
+            {
+                "deepseek" => "DeepSeek", "minimax" => "MiniMax", "glm" or "gpt" or "vl" or "oss" => w.ToUpperInvariant(),
+                _ => char.ToUpperInvariant(w[0]) + w[1..],
+            });
+        string name = string.Join(' ', words);
+        return name.Length > 0 ? name : id;
+    }
+
     /// <summary>Kısa sayı: 950, 24,6 B / 24.6K, 1,2 Mn / 1.2M.</summary>
     public static string Short(long n) =>
         n >= 1_000_000 ? (n / 1e6).ToString("0.#", L.Culture) + L.T(" Mn", "M")

@@ -542,6 +542,8 @@ sealed class WidgetForm : Form
         if (low) Pill(L.T("AZ KALDI", "LOW"), alarm: true);
         if (!string.IsNullOrEmpty(p.Plan)) Pill(Upper(p.Plan!), alarm: false);
 
+        if (p.Usage is not null) // hesap yerine: bu hizmet kalan hakkı söylemiyor
+            Text(L.T("kalan hak bildirilmiyor", "remaining not reported"), _fCap, Dim, x + width / 2, y + (chip - _fCap.Height) / 2, width - width / 2, RightFlags);
         if (accW > 0)
             Text(p.Account!, _fAcc, Dim, x + width - accW, y + (chip - _fAcc.Height) / 2, accW, RightFlags);
         y += chip;
@@ -602,29 +604,8 @@ sealed class WidgetForm : Form
             y += rowH;
         }
 
-        // ---- Kalan hak bildirmeyen hizmet (OpenCode): bugünkü kullanım, model model ----
-        if (p.Usage is { } usage)
-        {
-            const int MaxRows = 4;
-            y += Px(6);
-            string head = usage.Count == 0 ? L.T("Bugün kullanılmadı", "Not used today") : L.T("Bugünkü kullanım", "Used today");
-            Text(head, _fCapBold, Soft, x, y, width, LeftFlags);
-            Text(L.T("kalan hak bildirilmiyor", "remaining not reported"), _fCap, Dim, x + width / 2, y, width - width / 2, RightFlags);
-            y += _fCap.Height + Px(4);
-            foreach (var u in usage.Take(MaxRows))
-            {
-                string detail = OpenCode.Detail(u);
-                int dw = Math.Min(TextWidth(g, detail, _fCap), width * 2 / 3);
-                Text(u.Model, _fSub, Soft, x, y, width - dw - Px(8), LeftFlags);
-                Text(detail, _fCap, u.Unanswered == u.Requests ? Warn : Mute, x + width - dw, y + Px(1), dw, RightFlags);
-                y += _fSub.Height + Px(3);
-            }
-            if (usage.Count > MaxRows)
-            {
-                Text(L.T($"+{usage.Count - MaxRows} model daha", $"+{usage.Count - MaxRows} more"), _fCap, Dim, x, y, width, LeftFlags);
-                y += _fCap.Height;
-            }
-        }
+        // ---- Kalan hak bildirmeyen hizmet (OpenCode): bugünkü kullanım ----
+        if (p.Usage is { } usage) y = UsageBody(g, p, usage, x, y, width, draw, Text);
 
         // ---- Diğer sayaçlar + not: kesik çizginin altında, küçük hücreli göstergelerle ----
         var subs = p.Windows.Skip(1).ToList();
@@ -741,6 +722,91 @@ sealed class WidgetForm : Form
         }
 
         return y + Px(10) - top;
+    }
+
+    /// <summary>
+    /// Bugünkü kullanım: solda büyük istek sayısı, sağda hücrelerin modellere paylaştırıldığı gösterge,
+    /// altta en çok kullanılan iki model, kalanlar tek satırda. Yüzde yazılmaz; kalan hak sanılmasın.
+    /// </summary>
+    int UsageBody(Graphics g, ProviderResult p, List<ModelUsage> usage, int x, int y, int width, bool draw,
+        Action<string, Font, Color, int, int, int, TextFormatFlags> text)
+    {
+        // Sıradaki modelin tonu: en çok kullanılan parlak, sonrakiler giderek koyu
+        Color Tone(int i) => Blend(p.Accent, Color.FromArgb(28, 24, 34), i switch { 0 => 0, 1 => 0.42, 2 => 0.62, _ => 0.74 });
+        int total = usage.Sum(u => u.Requests), unanswered = usage.Sum(u => u.Unanswered);
+
+        y += Px(6);
+        int bigCol = Px(70), gx = x + bigCol + Px(8), gw = width - bigCol - Px(8);
+        int slotH = Px(17), rowH = slotH + Px(5) + _fCap.Height;
+        if (draw)
+        {
+            var slot = new RectangleF(gx, y, gw, slotH);
+            using (var sp = RoundRect(slot, Pf(7)))
+            {
+                using var fill = new SolidBrush(Alpha(0.38, Color.Black));
+                g.FillPath(fill, sp);
+                using var pen = new Pen(Alpha(0.05, Color.White), 1f);
+                g.DrawPath(pen, sp);
+            }
+            float inset = Pf(3) + 1, gap = Pf(2.5f), cw = (gw - 2 * inset - gap * (MainCells - 1)) / MainCells;
+            for (int i = 0; i < MainCells; i++)
+            {
+                Color c = Cell;
+                if (total > 0)
+                {
+                    // Hücrenin ortası hangi modelin payına düşüyorsa onun tonu
+                    double at = (i + 0.5) * total / MainCells;
+                    int k = 0;
+                    for (double sum = usage[0].Requests; sum < at && k < usage.Count - 1; sum += usage[k].Requests) k++;
+                    c = Tone(k);
+                }
+                using var path = RoundRect(new RectangleF(gx + inset + i * (cw + gap), y + inset, cw, slotH - 2 * inset), Pf(2));
+                using var b = new SolidBrush(c);
+                g.FillPath(b, path);
+            }
+
+            string num = total < 10_000 ? total.ToString(CultureInfo.InvariantCulture) : "9999";
+            var font = num.Length > 3 ? _fName : _fBig;
+            TextRenderer.DrawText(g, num, font, new Rectangle(x - Px(2), y + rowH - Px(6) - Ascent(g, font), bigCol + Px(8), font.Height),
+                total > 0 ? p.Accent : Dim, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.NoClipping);
+        }
+        int capY = y + slotH + Px(5);
+        string head = total == 0 ? L.T("Bugün kullanılmadı", "Not used today") : L.T("Bugünkü istek", total == 1 ? "Request today" : "Requests today");
+        int hw = TextWidth(g, head, _fCapBold);
+        text(head, _fCapBold, Ink, gx + Px(1), capY, gw, LeftFlags);
+        long tokens = usage.Sum(u => u.Tokens);
+        if (tokens > 0) text($" · {OpenCode.Short(tokens)} token{(L.Turkish ? "" : "s")}", _fCap, Mute, gx + Px(1) + hw, capY, gw - hw, LeftFlags);
+        if (unanswered > 0) text(L.T($"{unanswered} cevapsız", $"{unanswered} unanswered"), _fCap, Warn, gx + gw / 2, capY, gw - gw / 2, RightFlags);
+        y += rowH;
+        if (usage.Count == 0) return y;
+
+        y += Px(7);
+        if (draw) HLine(g, Line, x, x + width, y, dashed: true);
+        y += Px(7);
+        int shown = Math.Min(2, usage.Count), gapX = Px(16), miniH = Px(5);
+        int colW = shown == 1 ? width : (width - gapX) / 2;
+        for (int i = 0; i < shown; i++)
+        {
+            var u = usage[i];
+            int ix = x + i * (colW + gapX);
+            string n = u.Requests.ToString(L.Culture);
+            text(OpenCode.PrettyModel(u.Model), _fSub, Soft, ix, y, colW - TextWidth(g, n, _fVal) - Px(6), LeftFlags);
+            text(n, _fVal, Ink, ix, y - Px(1), colW, RightFlags);
+            int my = y + _fSub.Height + Px(4), ly = my + miniH + Px(3);
+            if (draw) DrawCells(g, new RectangleF(ix, my, colW, miniH), shown == 1 ? WideCells : HalfCells, 100.0 * u.Requests / total, Tone(i), Cell, miniH / 2f, tip: false);
+            text(u.Tokens > 0 ? $"{OpenCode.Short(u.Tokens)} token{(L.Turkish ? "" : "s")}" : L.T("cevap gelmedi", "no answer"), _fCap, Dim, ix, ly, colW * 2 / 3, LeftFlags);
+            text(u.Service, _fCap, Dim, ix + colW / 2, ly, colW - colW / 2, RightFlags);
+        }
+        y += _fSub.Height + Px(4) + miniH + Px(3) + _fCap.Height;
+        if (usage.Count > shown)
+        {
+            y += Px(6);
+            var rest = usage.Skip(shown).ToList();
+            text(L.T($"+{rest.Count} model: ", $"+{rest.Count} more: ") + string.Join(", ", rest.Select(u => $"{OpenCode.PrettyModel(u.Model)} {u.Requests}")),
+                _fCap, Dim, x, y, width, LeftFlags);
+            y += _fCap.Height;
+        }
+        return y;
     }
 
     /// <summary>Logoyu verilen renge boyayarak kutunun ortasına çizer; logo yoksa baş harfi yazar.</summary>

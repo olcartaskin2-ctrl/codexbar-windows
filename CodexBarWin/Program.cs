@@ -107,7 +107,7 @@ static class Program
                 Error = L.T("Codex girişi yok.", "Not signed in to Codex."),
             };
             var a2 = Make("Antigravity", cAgy, null, "user@example.com", ($"Gemini ({L.T("haftalık", "weekly")})", 55, new TimeSpan(4, 2, 0, 0)));
-            var o2 = new ProviderResult { Name = "OpenCode", Accent = Color.FromArgb(240, 214, 120), Usage = [] };
+            var o2 = new ProviderResult { Name = "OpenCode", Accent = Color.FromArgb(255, 122, 182), Usage = [] };
             return [c2, x2, a2, o2];
         }
 
@@ -125,7 +125,7 @@ static class Program
             (L.T("Sohbet", "Chat"), 0, new TimeSpan(15, 15, 10, 0)), (L.T("Kod tamamlama", "Completions"), 0, new TimeSpan(15, 15, 10, 0)));
         var open = new ProviderResult
         {
-            Name = "OpenCode", Accent = Color.FromArgb(240, 214, 120),
+            Name = "OpenCode", Accent = Color.FromArgb(255, 122, 182),
             Usage =
             [
                 new("deepseek-v4.1-flash-free", "OpenCode", 42, 1_286_774, 0), new("nemotron-3.5-super-vl-120b-a12b", "NVIDIA", 9, 151_820, 0),

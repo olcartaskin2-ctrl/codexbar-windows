@@ -119,7 +119,7 @@ static class Providers
             Guarded("Codex", Color.FromArgb(63, 224, 174), FetchCodex),
             Slow(force, "Antigravity", Color.FromArgb(98, 174, 255), FetchAntigravity),
             Slow(force, "Copilot", Color.FromArgb(181, 150, 255), FetchCopilot),
-            Guarded("OpenCode", Color.FromArgb(240, 214, 120), OpenCode.Fetch),
+            Guarded("OpenCode", Color.FromArgb(255, 122, 182), OpenCode.Fetch),
         };
         var results = (await Task.WhenAll(tasks)).ToList();
         var c = await costs;

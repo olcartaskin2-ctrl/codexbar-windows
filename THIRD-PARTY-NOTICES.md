@@ -32,6 +32,11 @@ SOFTWARE.
 The logos themselves are trademarks of their respective owners (Anthropic, OpenAI, Google, GitHub) and are used
 only to identify the services. No other code or asset from CodexBar is included.
 
+## OpenCode (logo file)
+
+`CodexBarWin/Assets/opencode.png` was redrawn from the favicon SVG of [OpenCode](https://github.com/sst/opencode),
+MIT License, Copyright (c) 2025 opencode (same license text as above). The logo is used only to identify the service.
+
 ## models.dev
 
 At run time the app downloads a public model price list from `https://models.dev/api.json`. Nothing from it is
