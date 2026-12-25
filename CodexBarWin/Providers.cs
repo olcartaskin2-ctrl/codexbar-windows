@@ -18,6 +18,8 @@ sealed class ProviderResult
     /// <summary>Bilginin nereden geldiği: "sunucu" (doğrudan) ya da hizmetin kendi aracı.</summary>
     public string? Source { get; set; }
     public List<UsageWindow> Windows { get; } = new();
+    /// <summary>Kalan hak bildirmeyen hizmetlerde (OpenCode) bugünkü kullanım, model model; diğerlerinde null.</summary>
+    public List<ModelUsage>? Usage { get; set; }
     public CostSummary? Cost { get; set; }
     public string? CostLine => Cost?.ToLine();
     public string? Note { get; set; }
@@ -117,6 +119,7 @@ static class Providers
             Guarded("Codex", Color.FromArgb(63, 224, 174), FetchCodex),
             Slow(force, "Antigravity", Color.FromArgb(98, 174, 255), FetchAntigravity),
             Slow(force, "Copilot", Color.FromArgb(181, 150, 255), FetchCopilot),
+            Guarded("OpenCode", Color.FromArgb(240, 214, 120), OpenCode.Fetch),
         };
         var results = (await Task.WhenAll(tasks)).ToList();
         var c = await costs;
@@ -134,7 +137,7 @@ static class Providers
         try { await fetch(r); }
         catch (NotInstalledException) { r.NotInstalled = true; return r; }
         catch (Exception ex) { r.Error = ex.Message; }
-        if (r.Error is null && r.Windows.Count == 0) r.Error = L.T("Kalan hak bilgisi gelmedi.", "No usage information was returned.");
+        if (r.Error is null && r.Windows.Count == 0 && r.Usage is null) r.Error = L.T("Kalan hak bilgisi gelmedi.", "No usage information was returned.");
         return r;
     }
 

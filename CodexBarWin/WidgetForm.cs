@@ -353,8 +353,8 @@ sealed class WidgetForm : Form
         {
             // Bilgi geldi ama hiçbir hizmet yok: desteklenen araçlardan hiçbiri kurulu değil.
             string msg = _updated is not null && !_busy
-                ? L.T("Desteklenen araçlardan hiçbiri bulunamadı. Claude Code, Codex, Antigravity (agy) ya da GitHub CLI (gh) kurup giriş yaptıktan sonra yenile.",
-                      "None of the supported tools were found. Install and sign in to Claude Code, Codex, Antigravity (agy) or GitHub CLI (gh), then refresh.")
+                ? L.T("Desteklenen araçlardan hiçbiri bulunamadı. Claude Code, Codex, Antigravity (agy), OpenCode ya da GitHub CLI (gh) kurup giriş yaptıktan sonra yenile.",
+                      "None of the supported tools were found. Install and sign in to Claude Code, Codex, Antigravity (agy), OpenCode or GitHub CLI (gh), then refresh.")
                 : _busy ? L.T("Bilgiler alınıyor…", "Loading…") : L.T("Henüz bilgi yok", "No data yet");
             int mh = TextRenderer.MeasureText(g, msg, _fSubSoft, new Size(w - 2 * padX, int.MaxValue), WrapFlags).Height;
             if (draw)
@@ -600,6 +600,30 @@ sealed class WidgetForm : Form
                 Text(rtext, _fCap, Mute, gx + lw + iw + Px(6), capY, gw - lw - iw - Px(7), RightFlags);
             }
             y += rowH;
+        }
+
+        // ---- Kalan hak bildirmeyen hizmet (OpenCode): bugünkü kullanım, model model ----
+        if (p.Usage is { } usage)
+        {
+            const int MaxRows = 4;
+            y += Px(6);
+            string head = usage.Count == 0 ? L.T("Bugün kullanılmadı", "Not used today") : L.T("Bugünkü kullanım", "Used today");
+            Text(head, _fCapBold, Soft, x, y, width, LeftFlags);
+            Text(L.T("kalan hak bildirilmiyor", "remaining not reported"), _fCap, Dim, x + width / 2, y, width - width / 2, RightFlags);
+            y += _fCap.Height + Px(4);
+            foreach (var u in usage.Take(MaxRows))
+            {
+                string detail = OpenCode.Detail(u);
+                int dw = Math.Min(TextWidth(g, detail, _fCap), width * 2 / 3);
+                Text(u.Model, _fSub, Soft, x, y, width - dw - Px(8), LeftFlags);
+                Text(detail, _fCap, u.Unanswered == u.Requests ? Warn : Mute, x + width - dw, y + Px(1), dw, RightFlags);
+                y += _fSub.Height + Px(3);
+            }
+            if (usage.Count > MaxRows)
+            {
+                Text(L.T($"+{usage.Count - MaxRows} model daha", $"+{usage.Count - MaxRows} more"), _fCap, Dim, x, y, width, LeftFlags);
+                y += _fCap.Height;
+            }
         }
 
         // ---- Diğer sayaçlar + not: kesik çizginin altında, küçük hücreli göstergelerle ----

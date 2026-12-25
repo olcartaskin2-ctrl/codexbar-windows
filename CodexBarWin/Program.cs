@@ -34,6 +34,12 @@ static class Program
                 if (r.Error is not null) Console.WriteLine($"   {L.T("HATA", "ERROR")}: {r.Error}");
                 foreach (var w in r.Windows)
                     Console.WriteLine($"   {w.Label}: {Format.Percent(w.RemainingPercent)} {L.T("kaldı", "left")} | {Format.Reset(w)}");
+                if (r.Usage is { } usage)
+                {
+                    Console.WriteLine("   " + L.T("kalan hak: bildirilmiyor", "remaining: not reported"));
+                    if (usage.Count == 0) Console.WriteLine("   " + L.T("bugün kullanılmadı", "not used today"));
+                    foreach (var u in usage) Console.WriteLine($"   {L.T("bugün", "today")} {u.Model} ({u.Service}): {OpenCode.Detail(u)}");
+                }
                 if (r.CostLine is not null) Console.WriteLine($"   {r.CostLine}");
                 if (r.Note is not null) Console.WriteLine($"   {L.T("not", "note")}: {r.Note}");
             }
@@ -101,7 +107,8 @@ static class Program
                 Error = L.T("Codex girişi yok.", "Not signed in to Codex."),
             };
             var a2 = Make("Antigravity", cAgy, null, "user@example.com", ($"Gemini ({L.T("haftalık", "weekly")})", 55, new TimeSpan(4, 2, 0, 0)));
-            return [c2, x2, a2];
+            var o2 = new ProviderResult { Name = "OpenCode", Accent = Color.FromArgb(240, 214, 120), Usage = [] };
+            return [c2, x2, a2, o2];
         }
 
         var claude = Make("Claude", cClaude, "Max 5x", "user@example.com",
@@ -116,6 +123,15 @@ static class Program
             ($"Claude {L.T("ve", "and")} GPT ({L.T("haftalık", "weekly")})", 16, new TimeSpan(6, 23, 10, 0)));
         var copilot = Make("Copilot", cCopilot, L.T("ücretsiz", "free"), "example-user",
             (L.T("Sohbet", "Chat"), 0, new TimeSpan(15, 15, 10, 0)), (L.T("Kod tamamlama", "Completions"), 0, new TimeSpan(15, 15, 10, 0)));
-        return [claude, codex, agy, copilot];
+        var open = new ProviderResult
+        {
+            Name = "OpenCode", Accent = Color.FromArgb(240, 214, 120),
+            Usage =
+            [
+                new("deepseek-v4.1-flash-free", "OpenCode", 42, 1_286_774, 0), new("nemotron-3.5-super-vl-120b-a12b", "NVIDIA", 9, 151_820, 0),
+                new("kimi-k3.1-pro", "NVIDIA", 3, 0, 3), new("qwen4-35b-a3b", "NVIDIA", 2, 14_736, 1), new("glm-5.3-flash", "NVIDIA", 1, 0, 1),
+            ],
+        };
+        return [claude, codex, agy, copilot, open];
     }
 }
