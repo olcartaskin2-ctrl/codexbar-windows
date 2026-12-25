@@ -16,16 +16,17 @@ Desteklenenler:
 | **Codex** (ChatGPT aboneliği) | 5 saatlik ve haftalık hak, ücretsiz sıfırlama hakları, paket, hesap |
 | **Antigravity** (`agy` aracı) | model gruplarına göre haftalık haklar, hesap |
 | **GitHub Copilot** (`gh` aracı üzerinden) | sohbet, kod tamamlama ve gelişmiş istek hakları, paket, hesap |
+| **OpenCode** | bugünkü istek, token ve cevapsız kalan istek sayısı, model model (bağlı servisler kalan hak bildirmiyor) |
 
 Claude ve Codex için ayrıca kullanımının **liste fiyatıyla karşılığını** (bugün ve son 30 gün) gösterir. Bu tutar bilgisayarındaki konuşma kayıtlarından hesaplanır; faturan değildir.
 
-Bu, Peter Steinberger'in macOS için yazdığı [CodexBar](https://github.com/steipete/CodexBar)'dan esinlenen, resmî olmayan bağımsız bir projedir. Onunla ortak kodu yoktur; o projeyle de Anthropic, OpenAI, Google ya da GitHub ile de bir bağı yoktur.
+Bu, Peter Steinberger'in macOS için yazdığı [CodexBar](https://github.com/steipete/CodexBar)'dan esinlenen, resmî olmayan bağımsız bir projedir. Onunla ortak kodu yoktur; o projeyle de Anthropic, OpenAI, Google, GitHub ya da OpenCode ile de bir bağı yoktur.
 
 ## Kurulum
 
 1. [Son sürüm](../../releases/latest) sayfasından indir:
-   - `CodexBarWin-1.0.1-win-x64.exe`: her şey içinde, başka bir şey kurmak gerekmez (yaklaşık 48 MB).
-   - `CodexBarWin-1.0.1-win-x64-small.exe`: çok küçük (yaklaşık 350 KB), ama [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) kurulu olmalı.
+   - `CodexBarWin-1.1.0-win-x64.exe`: her şey içinde, başka bir şey kurmak gerekmez (yaklaşık 48 MB).
+   - `CodexBarWin-1.1.0-win-x64-small.exe`: çok küçük (yaklaşık 350 KB), ama [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) kurulu olmalı.
 2. Dosyayı istediğin yere koy ve çalıştır. Kurulum programı yok.
 3. Program imzalı değil; Windows ilk açılışta uyarı verebilir: **Ek bilgi → Yine de çalıştır**.
 
@@ -42,12 +43,14 @@ Saatin yanında bir simge belirir, sağ alt köşede küçük pencere açılır.
 | Codex | [Codex CLI](https://github.com/openai/codex) ya da Codex uygulaması, ChatGPT hesabıyla giriş yapılmış. |
 | Antigravity | `agy` komut satırı aracı, giriş yapılmış. |
 | Copilot | [GitHub CLI](https://cli.github.com/) (`gh auth login`), Copilot'u olan bir hesapla (ücretsiz paket de olur). |
+| OpenCode | [OpenCode](https://opencode.ai), en az bir kez açılmış. |
 
 ## Kullanım
 
 - Simgeye **sol tık**: pencereyi göster ya da gizle. **Sağ tık**: menü.
 - Pencereyi tutup istediğin yere sürükle; yerini hatırlar. Her zaman üstte durmaz.
 - Büyük sayı ana hakkın **kullanılan** yüzdesidir; kalan yanında yazar. Kalan %40'ın altına inince gösterge sarı, %20'nin altında kırmızı olur. Kalanı %10'un altına düşen hizmetin bloğu kırmızıya döner ve **AZ KALDI** yazar.
+- OpenCode farklıdır: büyük sayı **bugünkü istek sayısıdır**, hücreler de kalan hakkı değil isteklerin modellere dağılımını gösterir.
 - Bilgiler 2 dakikada bir kendiliğinden yenilenir (Claude, Antigravity ve Copilot 5 dakikada bir). Yuvarlak ok hemen yeniler.
 - Bir hak %80 kullanılınca, %95'te bir kez daha bildirim gelir. Menüden kapatılır (**Hak azalınca uyar**).
 - **Windows açılışında başlat** ve **Dil** (Türkçe / English; varsayılan Windows dili) menüdedir.
@@ -60,6 +63,7 @@ Programın sunucusu yok, kullanım verisi toplamaz, güncelleme kontrolü yapmaz
 - **Codex:** `~/.codex/auth.json` içindeki giriş anahtarını okur ve sadece `chatgpt.com` adresine gönderir. Olmazsa bilgisayardaki `codex app-server`'a sorar.
 - **Antigravity:** `agy -p /usage --output-format json` komutunu çalıştırır; etkin hesap adını `~/.gemini/google_accounts.json` dosyasından okur.
 - **Copilot:** `gh api copilot_internal/user` komutunu çalıştırır.
+- **OpenCode:** bilgisayardaki kaydını (`~/.local/share/opencode/opencode.db`) sadece okumak için açar, istek ve token sayar. Hiçbir yere bir şey gönderilmez.
 - **Harcama hesabı:** `~/.claude/projects/**/*.jsonl` ve `~/.codex/sessions` içindeki kullanım sayılarını okur. Bu dosyalardan hiçbir şey bilgisayardan çıkmaz. Herkese açık fiyat listesi günde bir kez `models.dev` adresinden indirilir.
 - Anahtarlar sadece okunur; yazılmaz, yenilenmez, kaydedilmez. Bu sorguların hiçbiri yapay zekâya soru göndermez ve hakkından yemez.
 - Program kendi adına `%LOCALAPPDATA%\CodexBarWin` klasörüne iki dosya yazar: `settings.json` (pencere yeri, seçenekler) ve `prices.json` (fiyat listesi).
@@ -102,5 +106,5 @@ Tek dosyalık sürümlerin komutları İngilizce açıklamada.
 
 [MIT](LICENSE).
 
-- Fikir ve hizmet logolarının dosyaları [CodexBar](https://github.com/steipete/CodexBar)'dan (MIT, © Peter Steinberger); bkz. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- Claude, Codex, ChatGPT, Antigravity, Gemini, GitHub ve Copilot adları ve logoları sahiplerinin markalarıdır; sadece hizmetleri tanıtmak için kullanılmıştır.
+- Fikir ve hizmet logolarının dosyaları [CodexBar](https://github.com/steipete/CodexBar)'dan (MIT, © Peter Steinberger); OpenCode logosu [OpenCode](https://github.com/sst/opencode)'dan (MIT). Bkz. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- Claude, Codex, ChatGPT, Antigravity, Gemini, GitHub, Copilot ve OpenCode adları ve logoları sahiplerinin markalarıdır; sadece hizmetleri tanıtmak için kullanılmıştır.

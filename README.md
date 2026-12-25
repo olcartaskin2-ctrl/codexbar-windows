@@ -16,16 +16,17 @@ Supported:
 | **Codex** (ChatGPT subscription) | 5-hour and weekly limits, free limit resets, plan, account |
 | **Antigravity** (`agy` CLI) | weekly limits per model group, account |
 | **GitHub Copilot** (through `gh` CLI) | chat, completions and premium request quotas, plan, account |
+| **OpenCode** | today's requests, tokens and unanswered requests per model (its providers do not report a remaining limit) |
 
 For Claude and Codex it also shows what your usage **would have cost at list price** (today and last 30 days), calculated from the local session logs. This is not your bill.
 
-This is an unofficial, independent project inspired by [CodexBar](https://github.com/steipete/CodexBar) for macOS by Peter Steinberger. It shares no code with it and is not affiliated with it, nor with Anthropic, OpenAI, Google or GitHub.
+This is an unofficial, independent project inspired by [CodexBar](https://github.com/steipete/CodexBar) for macOS by Peter Steinberger. It shares no code with it and is not affiliated with it, nor with Anthropic, OpenAI, Google, GitHub or OpenCode.
 
 ## Install
 
 1. Download from the [latest release](../../releases/latest):
-   - `CodexBarWin-1.0.1-win-x64.exe`: everything included, nothing else to install (about 48 MB).
-   - `CodexBarWin-1.0.1-win-x64-small.exe`: tiny (about 350 KB), but needs the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+   - `CodexBarWin-1.1.0-win-x64.exe`: everything included, nothing else to install (about 48 MB).
+   - `CodexBarWin-1.1.0-win-x64-small.exe`: tiny (about 350 KB), but needs the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
 2. Put the file anywhere you like and run it. There is no installer.
 3. The app is not code-signed, so Windows SmartScreen may warn on first run: choose **More info → Run anyway**.
 
@@ -42,12 +43,14 @@ An icon appears next to the clock and a small window opens in the bottom right c
 | Codex | [Codex CLI](https://github.com/openai/codex) or the Codex app, signed in with ChatGPT. |
 | Antigravity | The `agy` command-line tool, signed in. |
 | Copilot | [GitHub CLI](https://cli.github.com/) (`gh auth login`) on an account with Copilot (free plan counts). |
+| OpenCode | [OpenCode](https://opencode.ai), started at least once. |
 
 ## Using it
 
 - **Left click** the tray icon: show or hide the window. **Right click**: menu.
 - Drag the window anywhere; it remembers its place. It is not always-on-top.
 - The big number is the **used** percentage of the main limit; "left" is next to it. Bars turn yellow below 40% left and red below 20%. A service with less than 10% left gets a red **LOW** block.
+- OpenCode is different: the big number is **today's request count** and the cells show how those requests are split between models, not a limit.
 - Data refreshes by itself every 2 minutes (Claude, Antigravity and Copilot every 5). The round arrow refreshes now.
 - A notification appears when a limit reaches 80% used and again at 95%. Turn it off from the menu (**Warn when running low**).
 - **Start with Windows** and **Language** (English / Türkçe; follows Windows by default) are in the menu.
@@ -60,6 +63,7 @@ The app has no server, no telemetry and no update check. Everything happens on y
 - **Codex:** reads the access token in `~/.codex/auth.json` and sends it only to `chatgpt.com` to ask for usage. If that fails it asks the local `codex app-server`.
 - **Antigravity:** runs `agy -p /usage --output-format json`; reads the active account name from `~/.gemini/google_accounts.json`.
 - **Copilot:** runs `gh api copilot_internal/user`.
+- **OpenCode:** opens its local database (`~/.local/share/opencode/opencode.db`) read-only and counts requests and tokens. Nothing is sent anywhere.
 - **Cost estimate:** reads token counts from `~/.claude/projects/**/*.jsonl` and `~/.codex/sessions`. Nothing from these files leaves the computer. A public price list is downloaded once a day from `models.dev`.
 - Tokens are only read, never written, refreshed, logged or stored. None of these calls sends a prompt to a model or spends your limit.
 - The app writes two files of its own in `%LOCALAPPDATA%\CodexBarWin`: `settings.json` (window position, options) and `prices.json` (price list cache).
@@ -100,11 +104,11 @@ dotnet publish CodexBarWin\CodexBarWin.csproj -c Release -r win-x64 --self-conta
 dotnet publish CodexBarWin\CodexBarWin.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist\small
 ```
 
-Source layout (`CodexBarWin/`): `Providers.cs` asks each service, `Costs.cs` does the cost estimate, `WidgetForm.cs` draws the window, `TrayApp.cs` is the tray icon and refresh loop, `Loc.cs` holds the language switch, `Program.cs` is the entry point. Code comments are mostly in Turkish.
+Source layout (`CodexBarWin/`): `Providers.cs` asks each service, `OpenCode.cs` counts OpenCode usage, `Costs.cs` does the cost estimate, `WidgetForm.cs` draws the window, `TrayApp.cs` is the tray icon and refresh loop, `Loc.cs` holds the language switch, `Program.cs` is the entry point. Code comments are mostly in Turkish.
 
 ## License and credits
 
 [MIT](LICENSE).
 
-- Idea and the provider logo files come from [CodexBar](https://github.com/steipete/CodexBar) (MIT, © Peter Steinberger); see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- Claude, Codex, ChatGPT, Antigravity, Gemini, GitHub and Copilot names and logos are trademarks of their owners and are used only to identify the services.
+- Idea and the provider logo files come from [CodexBar](https://github.com/steipete/CodexBar) (MIT, © Peter Steinberger); the OpenCode logo comes from [OpenCode](https://github.com/sst/opencode) (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- Claude, Codex, ChatGPT, Antigravity, Gemini, GitHub, Copilot and OpenCode names and logos are trademarks of their owners and are used only to identify the services.

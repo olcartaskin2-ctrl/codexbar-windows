@@ -2,7 +2,7 @@
 
 ## CodexBar (provider logo files)
 
-The provider logo images in `CodexBarWin/Assets/` were converted to PNG from the SVG files in the
+The provider logo images in `CodexBarWin/Assets/` (except `opencode.png`, see below) were converted to PNG from the SVG files in the
 `docs/logos` folder of [CodexBar](https://github.com/steipete/CodexBar), which is distributed under the MIT License:
 
 ```
